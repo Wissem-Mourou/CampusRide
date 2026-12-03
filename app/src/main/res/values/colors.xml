@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Palette CampusRide -->
+    <color name="primary_dark">#14213D</color>
+    <color name="primary">#2563EB</color>
+    <color name="primary_light">#EFF6FF</color>
+    <color name="bg_slate">#F8FAFC</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="status_success">#16A34A</color>
+    <color name="status_error">#DC2626</color>
+    <color name="status_warning">#F59E0B</color>
+    <color name="divider">#E2E8F0</color>
+</resources>
