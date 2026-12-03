@@ -1,15 +1,19 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Android Studio
+.gradle/
+.idea/
+build/
+*/build/
 local.properties
+*.iml
+captures/
+
+# APK files
+*.apk
+*.aab
+
+# Sensitive configuration
+.env
+config.local.php
+
+# Temporary files
+*.log
