@@ -1,32 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="@color/bg_slate">
+    android:background="@color/cr_background"
+    android:orientation="vertical"
+    android:padding="16dp">
 
-    <LinearLayout
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:text="Mes trajets publiés"
+        android:textColor="@color/cr_navy"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Gérez vos trajets, acceptez les demandes et coordonnez avec vos passagers."
+        android:textColor="@color/cr_text_muted"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:id="@+id/emptyMyRidesPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_card"
+        android:gravity="center"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="28dp"
+        android:visibility="gone">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mes trajets publiés"
-            android:textColor="@color/primary_dark"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp" />
+            android:text="Aucun trajet publié"
+            android:textColor="@color/cr_navy"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/layoutTrajets"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="Utilisez l'onglet Publier pour proposer votre premier covoiturage."
+            android:textColor="@color/cr_text_muted"
+            android:textSize="13sp" />
     </LinearLayout>
-</ScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMyRides"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

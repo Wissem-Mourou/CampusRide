@@ -1,3 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CampusRide</string>
+    <string name="app_subtitle">Covoiturage universitaire simple et sécurisé</string>
+    <string name="nav_search">Recherche</string>
+    <string name="nav_publish">Publier</string>
+    <string name="nav_my_rides">Mes trajets</string>
+    <string name="nav_profile">Profil</string>
+    <string name="btn_google_signin">Continuer avec Google</string>
+    <string name="btn_logout">Déconnexion</string>
 </resources>

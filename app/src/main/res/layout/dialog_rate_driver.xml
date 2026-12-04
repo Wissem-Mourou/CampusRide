@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/tvRateDialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Noter le conducteur"
+        android:textColor="@color/cr_navy"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Sélectionnez une note de 1 à 5 étoiles :"
+        android:textColor="@color/cr_text_muted"
+        android:textSize="13sp" />
+
+    <RatingBar
+        android:id="@+id/ratingBarDriver"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:numStars="5"
+        android:rating="5"
+        android:stepSize="1.0" />
+
+    <EditText
+        android:id="@+id/etRateComment"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_input"
+        android:gravity="top|start"
+        android:hint="Commentaire facultatif sur le trajet..."
+        android:inputType="textMultiLine|textCapSentences"
+        android:maxLength="400"
+        android:padding="12dp"
+        android:textColor="@color/cr_text"
+        android:textColorHint="@color/cr_text_hint"
+        android:textSize="14sp" />
+
+</LinearLayout>

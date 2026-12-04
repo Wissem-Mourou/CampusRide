@@ -1,142 +1,261 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_slate"
-    android:padding="16dp">
+    android:background="@color/cr_background">
 
-    <!-- Search Form Card -->
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="3dp"
-        app:cardBackgroundColor="@color/white"
-        app:strokeWidth="0dp">
+        android:orientation="vertical"
+        android:padding="16dp">
 
+        <!-- Hero Search Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Où allez-vous aujourd'hui ?"
+                android:textColor="@color/cr_navy"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Recherchez un covoiturage entre campus tunisiens."
+                android:textColor="@color/cr_text_muted"
+                android:textSize="13sp" />
+
+            <!-- Depart Field (tap opens PlacePickerBottomSheet or type freely) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_input"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Départ"
+                    android:src="@drawable/ic_location_start" />
+
+                <EditText
+                    android:id="@+id/etSearchDepart"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="Ville ou campus de départ"
+                    android:imeOptions="actionNext"
+                    android:inputType="text"
+                    android:textColor="@color/cr_text"
+                    android:textColorHint="@color/cr_text_hint"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnPickDepart"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_badge_soft"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="Lieux"
+                    android:textColor="@color/cr_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Arrivee Field -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_input"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Arrivée"
+                    android:src="@drawable/ic_location_end" />
+
+                <EditText
+                    android:id="@+id/etSearchArrivee"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="Ville ou campus d'arrivée"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:textColor="@color/cr_text"
+                    android:textColorHint="@color/cr_text_hint"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnPickArrivee"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_badge_soft"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="Lieux"
+                    android:textColor="@color/cr_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Optional Filters Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etSearchDate"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1.3"
+                    android:background="@drawable/bg_input"
+                    android:clickable="true"
+                    android:focusable="false"
+                    android:hint="Date (toutes)"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/cr_text"
+                    android:textColorHint="@color/cr_text_hint"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etSearchMinSeats"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="0.9"
+                    android:background="@drawable/bg_input"
+                    android:hint="Places min"
+                    android:inputType="number"
+                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/cr_text"
+                    android:textColorHint="@color/cr_text_hint"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etSearchMaxPrice"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="0.9"
+                    android:background="@drawable/bg_input"
+                    android:hint="Prix max"
+                    android:inputType="numberDecimal"
+                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/cr_text"
+                    android:textColorHint="@color/cr_text_hint"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnResetFilters"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:text="Réinitialiser"
+                    android:textColor="@color/cr_text_muted"
+                    android:textSize="13sp"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/cr_divider" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenAiFromSearch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:text="Assistant IA"
+                    android:textColor="@color/cr_white"
+                    android:textSize="13sp"
+                    app:backgroundTint="@color/cr_navy"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_sparkles"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/cr_white" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Results Header -->
+        <TextView
+            android:id="@+id/tvResultsCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Trajets disponibles"
+            android:textColor="@color/cr_navy"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Empty State -->
+        <LinearLayout
+            android:id="@+id/emptySearchPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp"
+            android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Trouver un trajet"
-                android:textColor="@color/primary_dark"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="16dp" />
-
-            <!-- Departure City Field -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Ville de départ"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                app:startIconDrawable="@drawable/ic_location_start"
-                app:startIconTint="@color/primary"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editDepart"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapWords"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Destination City Field -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Ville d'arrivée"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                app:startIconDrawable="@drawable/ic_location_end"
-                app:startIconTint="@color/status_success"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editArrivee"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapWords"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Travel Date Field -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Date (AAAA-MM-JJ)"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                app:startIconDrawable="@drawable/ic_calendar"
-                app:startIconTint="@color/text_secondary"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editDate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="date"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Search Action Button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRechercher"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="18dp"
-                android:text="Rechercher"
-                android:textColor="@color/white"
+                android:text="Aucun trajet correspondant"
+                android:textColor="@color/cr_navy"
                 android:textSize="16sp"
-                android:textStyle="bold"
-                app:cornerRadius="12dp"
-                app:icon="@drawable/ic_nav_search"
-                app:iconTint="@color/white"
-                app:iconGravity="textStart"
-                android:backgroundTint="@color/primary" />
+                android:textStyle="bold" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="Essayez d'élargir vos filtres ou demandez conseil à l'Assistant IA CampusRide."
+                android:textColor="@color/cr_text_muted"
+                android:textSize="13sp" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- Results Section Header -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Trajets disponibles"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="8dp" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvSearchRides"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:nestedScrollingEnabled="false" />
 
-    <!-- Trajets List -->
-    <ListView
-        android:id="@+id/listTrajets"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="@null"
-        android:dividerHeight="10dp"
-        android:scrollbars="none" />
-
-</LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

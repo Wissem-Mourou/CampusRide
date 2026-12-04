@@ -1,0 +1,533 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'wissemmourou7@gmail.com'
+      );
+    }
+
+    function isActiveUser() {
+      return exists(/databases/$(database)/documents/users_public/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users_public/$(request.auth.uid)).data.statut == 'actif';
+    }
+
+    function isRideDriver(rideId) {
+      return exists(/databases/$(database)/documents/rides/$(rideId)) &&
+        get(/databases/$(database)/documents/rides/$(rideId)).data.id_conducteur == request.auth.uid;
+    }
+
+    function isAcceptedPassenger(rideId) {
+      return exists(/databases/$(database)/documents/bookings/$(rideId + '_' + request.auth.uid)) &&
+        get(/databases/$(database)/documents/bookings/$(rideId + '_' + request.auth.uid)).data.statut_demande == 'acceptee';
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserPublic(data) {
+      return data.keys().hasAll([
+          'uid', 'nom', 'prenom', 'role', 'statut',
+          'moyenne_notes', 'ratingCount', 'ratingSum',
+          'universityDomain', 'isUniversityVerified', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'nom', 'prenom', 'role', 'statut',
+          'moyenne_notes', 'ratingCount', 'ratingSum',
+          'universityDomain', 'isUniversityVerified', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.nom is string && data.nom.size() >= 1 && data.nom.size() <= 80 &&
+        data.prenom is string && data.prenom.size() >= 1 && data.prenom.size() <= 80 &&
+        data.role in ['etudiant', 'admin'] &&
+        data.statut in ['actif', 'suspendu'] &&
+        data.moyenne_notes is string && data.moyenne_notes.size() >= 1 && data.moyenne_notes.size() <= 40 &&
+        data.ratingCount is int && data.ratingCount >= 0 &&
+        data.ratingSum is number && data.ratingSum >= 0 &&
+        data.universityDomain is string && data.universityDomain.size() <= 100 &&
+        data.isUniversityVerified is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'telephone', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'telephone', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.telephone is string && data.telephone.size() >= 4 && data.telephone.size() <= 30 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['uid', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'grantedAt']) &&
+        isValidId(data.uid) &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidRide(data) {
+      return data.keys().hasAll([
+          'id', 'id_conducteur', 'conducteur_nom', 'conducteur_prenom', 'conducteur_note',
+          'ville_depart', 'ville_arrivee', 'pickup_point', 'dropoff_point',
+          'date_trajet', 'heure_depart', 'places_totales', 'places_disponibles',
+          'prix', 'statut', 'est_recurrent', 'jours_recurrence', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'id_conducteur', 'conducteur_nom', 'conducteur_prenom', 'conducteur_note',
+          'ville_depart', 'ville_arrivee', 'pickup_point', 'dropoff_point',
+          'origin_lat', 'origin_lng', 'destination_lat', 'destination_lng',
+          'distance_text', 'duration_text',
+          'date_trajet', 'heure_depart', 'places_totales', 'places_disponibles',
+          'prix', 'statut', 'est_recurrent', 'jours_recurrence', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.id_conducteur) &&
+        data.conducteur_nom is string && data.conducteur_nom.size() >= 1 && data.conducteur_nom.size() <= 80 &&
+        data.conducteur_prenom is string && data.conducteur_prenom.size() >= 1 && data.conducteur_prenom.size() <= 80 &&
+        data.conducteur_note is string && data.conducteur_note.size() >= 1 && data.conducteur_note.size() <= 40 &&
+        data.ville_depart is string && data.ville_depart.size() >= 1 && data.ville_depart.size() <= 120 &&
+        data.ville_arrivee is string && data.ville_arrivee.size() >= 1 && data.ville_arrivee.size() <= 120 &&
+        data.pickup_point is string && data.pickup_point.size() <= 200 &&
+        data.dropoff_point is string && data.dropoff_point.size() <= 200 &&
+        (!('origin_lat' in data) || (data.origin_lat is number && data.origin_lat >= -90 && data.origin_lat <= 90)) &&
+        (!('origin_lng' in data) || (data.origin_lng is number && data.origin_lng >= -180 && data.origin_lng <= 180)) &&
+        (!('destination_lat' in data) || (data.destination_lat is number && data.destination_lat >= -90 && data.destination_lat <= 90)) &&
+        (!('destination_lng' in data) || (data.destination_lng is number && data.destination_lng >= -180 && data.destination_lng <= 180)) &&
+        (!('distance_text' in data) || (data.distance_text is string && data.distance_text.size() <= 40)) &&
+        (!('duration_text' in data) || (data.duration_text is string && data.duration_text.size() <= 40)) &&
+        data.date_trajet is string && data.date_trajet.size() == 10 &&
+        data.heure_depart is string && data.heure_depart.size() == 5 &&
+        data.places_totales is int && data.places_totales >= 1 && data.places_totales <= 8 &&
+        data.places_disponibles is int && data.places_disponibles >= 0 && data.places_disponibles <= data.places_totales &&
+        data.prix is string && data.prix.size() >= 1 && data.prix.size() <= 20 &&
+        data.statut in ['ouvert', 'complet', 'termine', 'annule'] &&
+        data.est_recurrent is bool &&
+        data.jours_recurrence is list && data.jours_recurrence.size() <= 7 &&
+        (data.jours_recurrence.size() == 0 || (data.jours_recurrence[0] is string && data.jours_recurrence[0].size() <= 16)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'id', 'id_trajet', 'id_conducteur', 'id_passager',
+          'passager_nom', 'passager_prenom', 'conducteur_nom', 'conducteur_prenom',
+          'ville_depart', 'ville_arrivee', 'pickup_point', 'dropoff_point',
+          'date_trajet', 'heure_depart', 'prix', 'nb_places',
+          'statut_demande', 'statut_trajet', 'hasRated', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'id_trajet', 'id_conducteur', 'id_passager',
+          'passager_nom', 'passager_prenom', 'conducteur_nom', 'conducteur_prenom',
+          'ville_depart', 'ville_arrivee', 'pickup_point', 'dropoff_point',
+          'date_trajet', 'heure_depart', 'prix', 'nb_places',
+          'statut_demande', 'statut_trajet', 'hasRated', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.id_trajet) &&
+        isValidId(data.id_conducteur) &&
+        isValidId(data.id_passager) &&
+        data.passager_nom is string && data.passager_nom.size() >= 1 && data.passager_nom.size() <= 80 &&
+        data.passager_prenom is string && data.passager_prenom.size() >= 1 && data.passager_prenom.size() <= 80 &&
+        data.conducteur_nom is string && data.conducteur_nom.size() >= 1 && data.conducteur_nom.size() <= 80 &&
+        data.conducteur_prenom is string && data.conducteur_prenom.size() >= 1 && data.conducteur_prenom.size() <= 80 &&
+        data.ville_depart is string && data.ville_depart.size() >= 1 && data.ville_depart.size() <= 120 &&
+        data.ville_arrivee is string && data.ville_arrivee.size() >= 1 && data.ville_arrivee.size() <= 120 &&
+        data.pickup_point is string && data.pickup_point.size() <= 200 &&
+        data.dropoff_point is string && data.dropoff_point.size() <= 200 &&
+        data.date_trajet is string && data.date_trajet.size() == 10 &&
+        data.heure_depart is string && data.heure_depart.size() == 5 &&
+        data.prix is string && data.prix.size() >= 1 && data.prix.size() <= 20 &&
+        data.nb_places is int && data.nb_places >= 1 && data.nb_places <= 8 &&
+        data.statut_demande in ['en_attente', 'acceptee', 'refusee', 'annulee_passager'] &&
+        data.statut_trajet in ['ouvert', 'complet', 'termine', 'annule'] &&
+        data.hasRated is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRideContact(data) {
+      return data.keys().hasAll(['uid', 'rideId', 'telephone', 'role', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'rideId', 'telephone', 'role', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isValidId(data.rideId) &&
+        data.telephone is string && data.telephone.size() >= 4 && data.telephone.size() <= 30 &&
+        data.role in ['conducteur', 'passager'] &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRideMessage(data) {
+      return data.keys().hasAll(['id', 'rideId', 'senderId', 'senderName', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'rideId', 'senderId', 'senderName', 'text', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.rideId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidRating(data) {
+      return data.keys().hasAll([
+          'id', 'id_trajet', 'id_conducteur', 'id_passager',
+          'passager_prenom', 'note', 'commentaire', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'id_trajet', 'id_conducteur', 'id_passager',
+          'passager_prenom', 'note', 'commentaire', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.id_trajet) &&
+        isValidId(data.id_conducteur) &&
+        isValidId(data.id_passager) &&
+        data.passager_prenom is string && data.passager_prenom.size() >= 1 && data.passager_prenom.size() <= 80 &&
+        data.note is int && data.note >= 1 && data.note <= 5 &&
+        data.commentaire is string && data.commentaire.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'id_utilisateur', 'message', 'date_notification', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'id_utilisateur', 'message', 'date_notification', 'read', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.id_utilisateur) &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        data.date_notification is string && data.date_notification.size() >= 1 && data.date_notification.size() <= 32 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(userId) && isValidAdmin(incoming()) && incoming().uid == userId;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /users_public/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserPublic(incoming()) &&
+        incoming().uid == userId &&
+        incoming().statut == 'actif' &&
+        incoming().ratingCount == 0 &&
+        incoming().ratingSum == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'etudiant' || isAdmin());
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserPublic(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().statut == existing().statut &&
+            incoming().ratingCount == existing().ratingCount &&
+            incoming().ratingSum == existing().ratingSum &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nom', 'prenom', 'universityDomain', 'isUniversityVerified', 'updatedAt'
+            ])
+          )
+        );
+    }
+
+    match /users_private/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserPrivate(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserPrivate(incoming()) &&
+        (isOwner(userId) || isAdmin()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['telephone', 'email', 'updatedAt']);
+    }
+
+    match /rides/{rideId} {
+      allow get: if isSignedIn() && isValidId(rideId);
+      allow list: if isSignedIn() && (
+        resource.data.statut == 'ouvert' ||
+        resource.data.id_conducteur == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(rideId) &&
+        isValidRide(incoming()) &&
+        incoming().id == rideId &&
+        incoming().id_conducteur == request.auth.uid &&
+        incoming().statut == 'ouvert' &&
+        incoming().places_disponibles == incoming().places_totales &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isActiveUser();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(rideId) &&
+        isValidRide(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().id_conducteur == existing().id_conducteur &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        ((existing().statut != 'termine' && existing().statut != 'annule') || isAdmin()) &&
+        (
+          isAdmin() ||
+          (
+            isOwner(existing().id_conducteur) &&
+            existing().statut == 'ouvert' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ville_depart', 'ville_arrivee', 'pickup_point', 'dropoff_point',
+              'origin_lat', 'origin_lng', 'destination_lat', 'destination_lng',
+              'distance_text', 'duration_text',
+              'date_trajet', 'heure_depart', 'places_totales', 'places_disponibles',
+              'prix', 'statut', 'est_recurrent', 'jours_recurrence', 'updatedAt'
+            ])
+          ) ||
+          (
+            isOwner(existing().id_conducteur) &&
+            incoming().statut in ['termine', 'annule'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['statut', 'updatedAt'])
+          ) ||
+          (
+            isOwner(existing().id_conducteur) &&
+            incoming().statut in ['ouvert', 'complet'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['places_disponibles', 'statut', 'updatedAt'])
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['places_disponibles', 'statut', 'updatedAt']) &&
+            incoming().places_disponibles > existing().places_disponibles &&
+            incoming().places_disponibles <= existing().places_totales &&
+            incoming().statut in ['ouvert', 'complet'] &&
+            exists(/databases/$(database)/documents/bookings/$(rideId + '_' + request.auth.uid)) &&
+            get(/databases/$(database)/documents/bookings/$(rideId + '_' + request.auth.uid)).data.statut_demande == 'acceptee' &&
+            getAfter(/databases/$(database)/documents/bookings/$(rideId + '_' + request.auth.uid)).data.statut_demande == 'annulee_passager'
+          )
+        );
+
+      match /contacts/{contactUid} {
+        allow get: if isSignedIn() && isValidId(rideId) && isValidId(contactUid) && (
+          isOwner(contactUid) ||
+          isAdmin() ||
+          (isAcceptedPassenger(rideId) &&
+            exists(/databases/$(database)/documents/rides/$(rideId)) &&
+            get(/databases/$(database)/documents/rides/$(rideId)).data.id_conducteur == contactUid) ||
+          (isRideDriver(rideId) &&
+            exists(/databases/$(database)/documents/bookings/$(rideId + '_' + contactUid)) &&
+            get(/databases/$(database)/documents/bookings/$(rideId + '_' + contactUid)).data.statut_demande == 'acceptee')
+        );
+        allow create, update: if isVerifiedUser() &&
+          isValidId(rideId) &&
+          isValidId(contactUid) &&
+          isOwner(contactUid) &&
+          isValidRideContact(incoming()) &&
+          incoming().uid == contactUid &&
+          incoming().rideId == rideId &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/rides/$(rideId));
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(rideId) && isValidId(messageId) && (
+          isRideDriver(rideId) || isAcceptedPassenger(rideId) || isAdmin()
+        );
+        allow list: if isSignedIn() &&
+          resource.data.rideId == rideId &&
+          (isRideDriver(rideId) || isAcceptedPassenger(rideId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(rideId) &&
+          isValidId(messageId) &&
+          isValidRideMessage(incoming()) &&
+          incoming().id == messageId &&
+          incoming().rideId == rideId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (isRideDriver(rideId) || isAcceptedPassenger(rideId));
+      }
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) && (
+        resource.data.id_passager == request.auth.uid ||
+        resource.data.id_conducteur == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.id_passager == request.auth.uid ||
+        resource.data.id_conducteur == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().id == bookingId &&
+        bookingId == incoming().id_trajet + '_' + request.auth.uid &&
+        incoming().id_passager == request.auth.uid &&
+        incoming().statut_demande == 'en_attente' &&
+        incoming().hasRated == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isActiveUser() &&
+        exists(/databases/$(database)/documents/rides/$(incoming().id_trajet)) &&
+        get(/databases/$(database)/documents/rides/$(incoming().id_trajet)).data.id_conducteur == incoming().id_conducteur &&
+        get(/databases/$(database)/documents/rides/$(incoming().id_trajet)).data.id_conducteur != request.auth.uid &&
+        get(/databases/$(database)/documents/rides/$(incoming().id_trajet)).data.statut == 'ouvert' &&
+        incoming().nb_places <= get(/databases/$(database)/documents/rides/$(incoming().id_trajet)).data.places_disponibles;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().id_trajet == existing().id_trajet &&
+        incoming().id_conducteur == existing().id_conducteur &&
+        incoming().id_passager == existing().id_passager &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(existing().id_conducteur) &&
+            existing().statut_demande == 'en_attente' &&
+            incoming().statut_demande in ['acceptee', 'refusee'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['statut_demande', 'statut_trajet', 'updatedAt'])
+          ) ||
+          (
+            isOwner(existing().id_conducteur) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['statut_trajet', 'updatedAt'])
+          ) ||
+          (
+            isOwner(existing().id_passager) &&
+            existing().statut_demande in ['en_attente', 'acceptee'] &&
+            incoming().statut_demande == 'annulee_passager' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['statut_demande', 'updatedAt'])
+          ) ||
+          (
+            isOwner(existing().id_passager) &&
+            existing().statut_demande == 'annulee_passager' &&
+            incoming().statut_demande == 'en_attente' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['nb_places', 'statut_demande', 'statut_trajet', 'updatedAt'])
+          ) ||
+          (
+            isOwner(existing().id_passager) &&
+            existing().statut_demande == 'acceptee' &&
+            existing().hasRated == false &&
+            incoming().hasRated == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['hasRated', 'updatedAt'])
+          )
+        );
+    }
+
+    match /ratings/{ratingId} {
+      allow get: if isSignedIn() && isValidId(ratingId);
+      allow list: if isSignedIn() && resource.data.id_conducteur is string && resource.data.id_conducteur.size() > 0;
+      allow create: if isVerifiedUser() &&
+        isValidId(ratingId) &&
+        isValidRating(incoming()) &&
+        incoming().id == ratingId &&
+        ratingId == incoming().id_trajet + '_' + request.auth.uid &&
+        incoming().id_passager == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/rides/$(incoming().id_trajet)) &&
+        get(/databases/$(database)/documents/rides/$(incoming().id_trajet)).data.statut == 'termine' &&
+        get(/databases/$(database)/documents/rides/$(incoming().id_trajet)).data.id_conducteur == incoming().id_conducteur &&
+        exists(/databases/$(database)/documents/bookings/$(incoming().id_trajet + '_' + request.auth.uid)) &&
+        get(/databases/$(database)/documents/bookings/$(incoming().id_trajet + '_' + request.auth.uid)).data.statut_demande == 'acceptee' &&
+        get(/databases/$(database)/documents/bookings/$(incoming().id_trajet + '_' + request.auth.uid)).data.hasRated == false &&
+        getAfter(/databases/$(database)/documents/bookings/$(incoming().id_trajet + '_' + request.auth.uid)).data.hasRated == true;
+      allow update, delete: if isAdmin() && isValidId(ratingId);
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (
+        resource.data.id_utilisateur == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.id_utilisateur == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().read == false &&
+        incoming().createdAt == request.time &&
+        (
+          incoming().id_utilisateur == request.auth.uid ||
+          isAdmin() ||
+          exists(/databases/$(database)/documents/users_public/$(incoming().id_utilisateur))
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        (isOwner(existing().id_utilisateur) || isAdmin()) &&
+        incoming().id == existing().id &&
+        incoming().id_utilisateur == existing().id_utilisateur &&
+        incoming().message == existing().message &&
+        incoming().date_notification == existing().date_notification &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        (isOwner(existing().id_utilisateur) || isAdmin());
+    }
+  }
+}

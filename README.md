@@ -1,138 +1,15 @@
-# 🚗 CampusRide
+# CampusRide (Android Java)
 
-### University Carpooling Android Application
+Application mobile Android (Java + XML + Material 3) de covoiturage universitaire en Tunisie.
 
-CampusRide is an Android application designed to facilitate carpooling between university students. It connects drivers and passengers, making university transportation easier to organize.
+## Fonctionnalités principales
+- **Connexion Google & profil étudiant** : authentification Firebase Auth avec vérification du domaine universitaire (`.rnu.tn`, `.edu`, `.edu.tn`, `utm.tn`, `ucar.tn`, `iset`), création/édition du profil dans Firestore (`/users_public`, `/users_private`).
+- **Recherche & publication de trajets** : filtres multi-critères (départ, arrivée, date, places min, prix max), sélecteur de campus tunisiens et Places SDK (New), trajets hebdomadaires récurrents (`Lun`–`Dim`).
+- **Cartographie & itinéraires** : aperçu Google Maps (`SupportMapFragment`) et calcul d'itinéraire / distance / durée via Routes API (`computeRoutes`).
+- **Réservations, coordination & avis** : gestion des demandes conducteur, annulation atomique passager avec restauration des places, messagerie temps réel et numéro de téléphone révélé après acceptation, notation 1–5 étoiles.
+- **Assistant IA CampusRide** : conseiller intégré via Gemini (`gemini-4-hydrogen`) avec contexte temps réel des trajets ouverts et application directe de filtres de recherche.
+- **Notifications & modération** : centre de notifications temps réel et console administrateur (suspension d'utilisateurs et annulation de trajets).
 
-## 📱 Application Overview
-
-CampusRide allows students to publish journeys, search for available rides, send reservation requests and manage their trips through a simple mobile interface.
-
-## ✨ Features
-
-- User registration and login
-- Search for rides by departure city, destination and date
-- Publish new rides
-- Edit and cancel published rides
-- Send booking requests
-- Accept or refuse booking requests
-- Manage personal rides and reservations
-- Complete rides and evaluate drivers
-- Notifications
-- User profile management
-- Administrator dashboard
-
-## 🛠️ Technologies
-
-### Android Application
-- Java
-- XML
-- Android Studio
-- Retrofit
-- Gson
-
-### Backend
-- PHP
-- REST API
-- MySQL
-- PDO
-
-### Communication
-- HTTP
-- JSON
-- Retrofit
-
-## 🏗️ Architecture
-
-The application follows a client-server architecture:
-
-```text
-Android Application (Java/XML)
-          |
-          | Retrofit / HTTP
-          |
-          v
-      PHP REST API
-          |
-          | PDO
-          |
-          v
-      MySQL Database
-```
-
-## 📂 Project Structure
-
-```text
-CampusRide/
-│
-├── app/
-│   └── src/
-│       └── main/
-│           ├── java/
-│           ├── res/
-│           └── AndroidManifest.xml
-│
-├── backend/
-│   └── PHP API files
-│
-├── .gitignore
-└── README.md
-```
-
-*The structure above is illustrative; adapt it to the actual folders in your repository.*
-
-## ⚙️ Installation
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Wissem-Mourou/CampusRide.git
-```
-
-### 2. Open the Android project
-
-- Open Android Studio.
-- Select Open Project.
-- Choose the CampusRide folder.
-- Wait for Gradle synchronization.
-
-### 3. Configure the backend
-
-- Install and start XAMPP.
-- Copy the PHP backend into the `htdocs/campusride` directory.
-- Create the MySQL database.
-- Configure the database connection in `config.php`.
-
-### 4. Configure the API URL
-
-Update the base URL in `ApiClient.java` according to your environment.
-
-Examples:
-
-- Android Emulator: `http://10.0.2.2/campusride/`
-- Physical Android device: use your computer's local network IP address.
-
-### 5. Run the application
-
-Connect an Android device or start an emulator, then run the project from Android Studio.
-
-## 🎯 Project Objectives
-
-- Practice Android application development using Java.
-- Understand client-server communication.
-- Develop and consume REST APIs.
-- Manage relational databases using MySQL.
-- Implement a complete mobile application workflow.
-
-## 👨‍💻 Author
-
-**Wissem Mourou**
-
-Licence in Embedded and Mobile Systems  
-Higher Institute of Technological Studies of Nabeul (ISET Nabeul)
-
-GitHub: [Wissem-Mourou](https://github.com/Wissem-Mourou)
-
----
-
-*Academic project — Android Mobile Development.*
+## Configuration requise
+1. Ajoutez votre fichier `app/google-services.json` depuis la console Firebase (package `fm.mrc.campusride`) pour activer la connexion Google OAuth sur Android.
+2. Renseignez `.env` à partir de `.env.example` (`MAPS_API_KEY`, `GEMINI_API_KEY`).

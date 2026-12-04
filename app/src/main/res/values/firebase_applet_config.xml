@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firebase_project_id" translatable="false">stellar-cat-m7jcg</string>
+    <string name="firebase_application_id" translatable="false">1:161246987571:web:bcc7a6b28564acdc7b6a46</string>
+    <string name="firebase_api_key" translatable="false">AIzaSyBnZJHPcN88TGkyGgZyFMhNma0JVa3iJbo</string>
+    <string name="firebase_auth_domain" translatable="false">stellar-cat-m7jcg.firebaseapp.com</string>
+    <string name="firebase_storage_bucket" translatable="false">stellar-cat-m7jcg.firebasestorage.app</string>
+    <string name="firebase_gcm_sender_id" translatable="false">161246987571</string>
+    <string name="firestore_database_id" translatable="false">ai-studio-campusride-147baf40-ae05-4efd-8b13-ea2c562a96e3</string>
+    <string name="firebase_web_client_id" translatable="false">161246987571-eteaonhe49g1ebaapp70f9qef6p96js5.apps.googleusercontent.com</string>
+</resources>

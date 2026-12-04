@@ -1,0 +1,8 @@
+{
+  "name": "CampusRide",
+  "description": "Covoiturage universitaire simple et sécurisé : publiez des trajets, recherchez des places disponibles, gérez vos réservations et suivez vos notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

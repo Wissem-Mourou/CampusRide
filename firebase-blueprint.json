@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public non-PII student or admin profile metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "prenom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["etudiant", "admin"] },
+        "statut": { "type": "string", "enum": ["actif", "suspendu"] },
+        "moyenne_notes": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "ratingCount": { "type": "integer" },
+        "ratingSum": { "type": "number" },
+        "universityDomain": { "type": "string", "maxLength": 100 },
+        "isUniversityVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "nom",
+        "prenom",
+        "role",
+        "statut",
+        "moyenne_notes",
+        "ratingCount",
+        "ratingSum",
+        "universityDomain",
+        "isUniversityVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Owner/Admin-only PII contact record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "telephone": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "telephone", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit admin membership document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Ride": {
+      "title": "Ride",
+      "description": "Published carpool ride with optional campus pickup landmarks, coordinates, and recurring schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_conducteur": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "conducteur_nom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "conducteur_prenom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "conducteur_note": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "ville_depart": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ville_arrivee": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "pickup_point": { "type": "string", "maxLength": 200 },
+        "dropoff_point": { "type": "string", "maxLength": 200 },
+        "origin_lat": { "type": "number" },
+        "origin_lng": { "type": "number" },
+        "destination_lat": { "type": "number" },
+        "destination_lng": { "type": "number" },
+        "distance_text": { "type": "string", "maxLength": 40 },
+        "duration_text": { "type": "string", "maxLength": 40 },
+        "date_trajet": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "heure_depart": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "places_totales": { "type": "integer" },
+        "places_disponibles": { "type": "integer" },
+        "prix": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "statut": { "type": "string", "enum": ["ouvert", "complet", "termine", "annule"] },
+        "est_recurrent": { "type": "boolean" },
+        "jours_recurrence": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "id_conducteur",
+        "conducteur_nom",
+        "conducteur_prenom",
+        "conducteur_note",
+        "ville_depart",
+        "ville_arrivee",
+        "pickup_point",
+        "dropoff_point",
+        "date_trajet",
+        "heure_depart",
+        "places_totales",
+        "places_disponibles",
+        "prix",
+        "statut",
+        "est_recurrent",
+        "jours_recurrence",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Deterministic ride booking request keyed by {rideId}_{passengerUid}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_trajet": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_conducteur": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_passager": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "passager_nom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "passager_prenom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "conducteur_nom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "conducteur_prenom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ville_depart": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ville_arrivee": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "pickup_point": { "type": "string", "maxLength": 200 },
+        "dropoff_point": { "type": "string", "maxLength": 200 },
+        "date_trajet": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "heure_depart": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "prix": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "nb_places": { "type": "integer" },
+        "statut_demande": {
+          "type": "string",
+          "enum": ["en_attente", "acceptee", "refusee", "annulee_passager"]
+        },
+        "statut_trajet": {
+          "type": "string",
+          "enum": ["ouvert", "complet", "termine", "annule"]
+        },
+        "hasRated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "id_trajet",
+        "id_conducteur",
+        "id_passager",
+        "passager_nom",
+        "passager_prenom",
+        "conducteur_nom",
+        "conducteur_prenom",
+        "ville_depart",
+        "ville_arrivee",
+        "pickup_point",
+        "dropoff_point",
+        "date_trajet",
+        "heure_depart",
+        "prix",
+        "nb_places",
+        "statut_demande",
+        "statut_trajet",
+        "hasRated",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RideContact": {
+      "title": "RideContact",
+      "description": "Phone number revealed only between driver and accepted passengers on a specific ride.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "rideId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "telephone": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "role": { "type": "string", "enum": ["conducteur", "passager"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "rideId", "telephone", "role", "updatedAt"]
+    },
+    "RideMessage": {
+      "title": "RideMessage",
+      "description": "Coordination message between driver and accepted passengers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "rideId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "rideId", "senderId", "senderName", "text", "createdAt"]
+    },
+    "Rating": {
+      "title": "Rating",
+      "description": "Post-trip passenger rating and review for a driver.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_trajet": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_conducteur": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_passager": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "passager_prenom": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "note": { "type": "integer" },
+        "commentaire": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "id_trajet",
+        "id_conducteur",
+        "id_passager",
+        "passager_prenom",
+        "note",
+        "commentaire",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user activity and reservation notifications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "id_utilisateur": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "date_notification": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "id_utilisateur", "message", "date_notification", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users_public/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public non-PII user profiles."
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII (email, telephone) restricted to owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role lookup collection."
+    },
+    "/rides/{rideId}": {
+      "schema": { "$ref": "#/entities/Ride" },
+      "description": "Published campus carpool rides."
+    },
+    "/rides/{rideId}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/RideContact" },
+      "description": "Accepted-ride phone contact sharing."
+    },
+    "/rides/{rideId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RideMessage" },
+      "description": "Accepted-ride coordination chat messages."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Passenger seat requests keyed by {rideId}_{passengerUid}."
+    },
+    "/ratings/{ratingId}": {
+      "schema": { "$ref": "#/entities/Rating" },
+      "description": "Post-trip driver ratings keyed by {rideId}_{passengerUid}."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User alerts and booking status updates."
+    }
+  }
+}

@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-
-    <!-- Palette CampusRide -->
-    <color name="primary_dark">#14213D</color>
-    <color name="primary">#2563EB</color>
-    <color name="primary_light">#EFF6FF</color>
-    <color name="bg_slate">#F8FAFC</color>
-    <color name="text_primary">#1E293B</color>
-    <color name="text_secondary">#64748B</color>
-    <color name="status_success">#16A34A</color>
-    <color name="status_error">#DC2626</color>
-    <color name="status_warning">#F59E0B</color>
-    <color name="divider">#E2E8F0</color>
+    <color name="cr_background">#F8FAFC</color>
+    <color name="cr_surface">#FFFFFF</color>
+    <color name="cr_surface_subtle">#F1F5F9</color>
+    <color name="cr_primary">#2563EB</color>
+    <color name="cr_primary_dark">#1D4ED8</color>
+    <color name="cr_primary_soft">#EFF6FF</color>
+    <color name="cr_navy">#14213D</color>
+    <color name="cr_text">#1E293B</color>
+    <color name="cr_text_muted">#64748B</color>
+    <color name="cr_text_hint">#94A3B8</color>
+    <color name="cr_divider">#E2E8F0</color>
+    <color name="cr_success">#16A34A</color>
+    <color name="cr_success_soft">#DCFCE7</color>
+    <color name="cr_error">#DC2626</color>
+    <color name="cr_error_soft">#FEE2E2</color>
+    <color name="cr_warning">#F59E0B</color>
+    <color name="cr_warning_text">#B45309</color>
+    <color name="cr_warning_soft">#FEF3C7</color>
+    <color name="cr_white">#FFFFFF</color>
 </resources>

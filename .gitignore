@@ -1,19 +1,4 @@
-# Android Studio
-.gradle/
-.idea/
-build/
-*/build/
-local.properties
-*.iml
-captures/
-
-# APK files
-*.apk
-*.aab
-
-# Sensitive configuration
-.env
-config.local.php
-
-# Temporary files
-*.log
+node_modules
+dist
+.DS_Store
+*.local

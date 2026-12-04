@@ -3,218 +3,146 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_slate">
+    android:background="@color/cr_background"
+    android:orientation="vertical">
 
-    <!-- Header Section -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- Top App Bar -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="0dp"
-        app:cardElevation="2dp"
-        app:cardBackgroundColor="@color/white"
-        app:strokeWidth="0dp">
+        android:layout_height="64dp"
+        android:background="@color/cr_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="14dp">
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_chip_selected"
+            android:gravity="center">
 
-            <!-- Title & Subtitle / Welcome -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_alignParentStart="true">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="CampusRide"
-                        android:textSize="22sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/primary_dark" />
-
-                    <TextView
-                        android:id="@+id/txtBienvenue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Bienvenue"
-                        android:textSize="14sp"
-                        android:textColor="@color/text_secondary"
-                        android:layout_marginTop="2dp" />
-                </LinearLayout>
-
-            </RelativeLayout>
-
-            <!-- Quick Action Top Pills -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="14dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnMyBookings"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:text="Réservations"
-                    android:textColor="@color/primary"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    app:icon="@drawable/ic_bookmark"
-                    app:iconTint="@color/primary"
-                    app:iconSize="16dp"
-                    app:cornerRadius="22dp"
-                    android:backgroundTint="@color/primary_light"
-                    android:paddingHorizontal="4dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNotifications"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="3dp"
-                    android:text="Notifications"
-                    android:textColor="@color/primary"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    app:icon="@drawable/ic_bell"
-                    app:iconTint="@color/primary"
-                    app:iconSize="16dp"
-                    app:cornerRadius="22dp"
-                    android:backgroundTint="@color/primary_light"
-                    android:paddingHorizontal="4dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnAdmin"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:text="Admin"
-                    android:textColor="@color/status_warning"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    app:icon="@drawable/ic_shield"
-                    app:iconTint="@color/status_warning"
-                    app:iconSize="16dp"
-                    app:cornerRadius="22dp"
-                    android:backgroundTint="#FEF3C7"
-                    android:visibility="gone"
-                    android:paddingHorizontal="4dp" />
-
-            </LinearLayout>
-
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_logo_car"
+                app:tint="@color/cr_white" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- Fragment Zone -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="@string/app_name"
+            android:textColor="@color/cr_navy"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- My Bookings Shortcut -->
+        <ImageButton
+            android:id="@+id/btnTopBookings"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Mes réservations"
+            android:padding="10dp"
+            android:src="@drawable/ic_bookmark"
+            app:tint="@color/cr_navy" />
+
+        <!-- Notifications Bell + Unread Dot -->
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp">
+
+            <ImageButton
+                android:id="@+id/btnTopNotifications"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Notifications"
+                android:padding="10dp"
+                android:src="@drawable/ic_bell"
+                app:tint="@color/cr_navy" />
+
+            <TextView
+                android:id="@+id/tvNotifBadge"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_chip_selected"
+                android:backgroundTint="@color/cr_error"
+                android:gravity="center"
+                android:text="0"
+                android:textColor="@color/cr_white"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- AI Assistant Shortcut -->
+        <ImageButton
+            android:id="@+id/btnTopAi"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Assistant IA"
+            android:padding="10dp"
+            android:src="@drawable/ic_sparkles"
+            app:tint="@color/cr_primary" />
+
+        <!-- Admin Moderation Shield (visible only to admin) -->
+        <ImageButton
+            android:id="@+id/btnTopAdmin"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Administration"
+            android:padding="10dp"
+            android:src="@drawable/ic_shield"
+            android:visibility="gone"
+            app:tint="@color/cr_navy" />
+
+        <!-- Logout -->
+        <ImageButton
+            android:id="@+id/btnTopLogout"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/btn_logout"
+            android:padding="10dp"
+            android:src="@drawable/ic_logout"
+            app:tint="@color/cr_text_muted" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/cr_divider" />
+
+    <!-- Fragment Container -->
     <FrameLayout
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Bottom Navigation Bar -->
-    <com.google.android.material.card.MaterialCardView
+    <View
         android:layout_width="match_parent"
-        android:layout_height="72dp"
-        app:cardCornerRadius="0dp"
-        app:cardElevation="8dp"
-        app:cardBackgroundColor="@color/white"
-        app:strokeWidth="0dp">
+        android:layout_height="1dp"
+        android:background="@color/cr_divider" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:paddingHorizontal="4dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSearch"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="Recherche"
-                android:textColor="@color/primary"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                app:icon="@drawable/ic_nav_search"
-                app:iconTint="@color/primary"
-                app:iconGravity="top"
-                app:iconSize="22dp"
-                android:paddingVertical="6dp"
-                android:minWidth="0dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPublish"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="Publier"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                app:icon="@drawable/ic_nav_publish"
-                app:iconTint="@color/text_secondary"
-                app:iconGravity="top"
-                app:iconSize="22dp"
-                android:paddingVertical="6dp"
-                android:minWidth="0dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnMyRides"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="Mes trajets"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                app:icon="@drawable/ic_nav_rides"
-                app:iconTint="@color/text_secondary"
-                app:iconGravity="top"
-                app:iconSize="22dp"
-                android:paddingVertical="6dp"
-                android:minWidth="0dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnProfile"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="Profil"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                app:icon="@drawable/ic_nav_profile"
-                app:iconTint="@color/text_secondary"
-                app:iconGravity="top"
-                app:iconSize="22dp"
-                android:paddingVertical="6dp"
-                android:minWidth="0dp" />
-
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    <!-- Bottom Navigation -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cr_surface"
+        app:itemIconTint="@color/cr_primary"
+        app:itemTextColor="@color/cr_navy"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu" />
 
 </LinearLayout>
