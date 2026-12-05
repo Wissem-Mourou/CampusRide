@@ -1,4 +1,19 @@
-node_modules
-dist
-.DS_Store
-*.local
+# Android Studio
+.gradle/
+.idea/
+build/
+*/build/
+local.properties
+*.iml
+
+# Generated files
+captures/
+.externalNativeBuild/
+.cxx/
+
+# APK files
+*.apk
+*.aab
+
+# Logs
+*.log
